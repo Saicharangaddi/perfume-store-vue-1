@@ -76,12 +76,29 @@ const router = createRouter({
 router.beforeEach((to, from, next) => {
   const auth = useAuthStore();
 
+  // USER PROTECTED ROUTES
   if (to.meta.requiresUser && !auth.isUserAuthenticated) {
-    return next("/login");
+    return next("/");
   }
+  // ADMIN PROTECTED ROUTES
+  if (to.meta.requiresAdmin) {
+    const token = auth.adminAccessToken;
+    if (!auth.isAdminAuthenticated || !token) {
+      return next("/admin/login");
+    }
 
-  if (to.meta.requiresAdmin && !auth.isAdminAuthenticated) {
-    return next("/admin-login");
+    try {
+      const payload = JSON.parse(atob(token.split(".")[1]));
+      const now = Date.now() / 1000;
+
+      if (payload.exp < now) {
+        auth.logoutAdmin();
+        return next("/admin/login");
+      }
+    } catch (e) {
+      auth.logoutAdmin();
+      return next("/admin/login");
+    }
   }
 
   next();

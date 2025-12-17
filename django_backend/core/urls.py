@@ -13,6 +13,5 @@ urlpatterns = [
     path('api/auth/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
 
     # Accounts
-    path('', include('accounts.urls')),
     path("api/accounts/", include("accounts.urls")),
 ]

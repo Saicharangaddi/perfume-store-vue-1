@@ -2,7 +2,8 @@
   <div class="flex min-h-screen">
     <!-- LEFT SIDE IMAGE -->
     <div class="hidden md:flex w-1/2 items-center justify-center bg-gray-100">
-      <img src="" alt="Perfume Banner" class="max-w-[70%] rounded-lg shadow" />
+      <img src="../assets/product 6.png" alt="Perfume Banner" class="w-[95%]
+      h-[100%] object-contain rounded-lg shadow" " />
     </div>
 
     <!-- RIGHT SIDE LOGIN FORM -->
@@ -95,10 +96,11 @@
 <script setup>
 import { ref } from "vue";
 import { useRouter } from "vue-router";
-import axios from "axios";
 import { toast } from "vue3-toastify";
+import { useAuthStore } from "../stores/auth";
 
 const router = useRouter();
+const auth = useAuthStore();
 
 const username = ref("");
 const password = ref("");
@@ -107,7 +109,9 @@ const showPassword = ref(false);
 const usernameError = ref("");
 const passwordError = ref("");
 
-// Username validation (real-world)
+// ---------------------------
+// Validation
+// ---------------------------
 const validateUsername = () => {
   const regex = /^[A-Za-z][A-Za-z0-9_]{2,15}$/;
 
@@ -121,7 +125,6 @@ const validateUsername = () => {
   }
 };
 
-// Password validation
 const validatePassword = () => {
   const regex = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{6,}$/;
 
@@ -139,27 +142,23 @@ const togglePasswordVisibility = () => {
   showPassword.value = !showPassword.value;
 };
 
+// ---------------------------
+// Login function
+// ---------------------------
 const loginUser = async () => {
-  try {
-    const response = await axios.post(
-      `${import.meta.env.VITE_API_URL}/api/accounts/login/`,
-      {
-        username: username.value,
-        password: password.value,
-      }
-    );
+  const result = await auth.loginUser(username.value, password.value);
 
-    if (response.data.success) {
-      toast.success("Login successful");
-      router.push("/home");
-    } else {
-      toast.error("Invalid username or password");
-    }
-  } catch (error) {
-    toast.error("Something went wrong. Please try again.");
+  if (result.success) {
+    toast.success("Login successful");
+    router.push("/home");
+  } else {
+    toast.error("Invalid username or password");
   }
 };
 
+// ---------------------------
+// Form submit
+// ---------------------------
 const onSubmit = () => {
   validateUsername();
   validatePassword();
@@ -169,6 +168,9 @@ const onSubmit = () => {
   loginUser();
 };
 
+// ---------------------------
+// Go to admin login page
+// ---------------------------
 const goToAdminLogin = () => {
   router.push("/admin/login");
 };

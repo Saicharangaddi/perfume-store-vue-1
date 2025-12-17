@@ -91,11 +91,12 @@
 
 <script setup>
 import { ref } from "vue";
-import axios from "axios";
 import { useRouter } from "vue-router";
 import { toast } from "vue3-toastify";
+import { useAuthStore } from "../../stores/auth";
 
 const router = useRouter();
+const auth = useAuthStore();
 
 const username = ref("");
 const password = ref("");
@@ -104,7 +105,6 @@ const showPassword = ref(false);
 const adminIdError = ref("");
 const passwordError = ref("");
 
-// Admin ID validation (1 letter + 6 digits)
 const validateAdminId = () => {
   const regex = /^[A-Za-z][0-9]{6}$/;
 
@@ -117,7 +117,6 @@ const validateAdminId = () => {
   }
 };
 
-// Password validation (same as user login)
 const validatePassword = () => {
   const regex = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{6,}$/;
 
@@ -136,23 +135,13 @@ const togglePasswordVisibility = () => {
 };
 
 const loginAdmin = async () => {
-  try {
-    const response = await axios.post(
-      `${import.meta.env.VITE_API_URL}/api/admin/login/`,
-      {
-        username: username.value,
-        password: password.value,
-      }
-    );
+  const result = await auth.loginAdmin(username.value, password.value);
 
-    if (response.data.success) {
-      toast.success("Admin login successful");
-      router.push("/admin/dashboard");
-    } else {
-      toast.error("Invalid username or password");
-    }
-  } catch (error) {
-    toast.error("Login failed. Try again.");
+  if (result.success) {
+    toast.success("Admin login successful");
+    router.push("/admin/dashboard");
+  } else {
+    toast.error("Invalid username or password");
   }
 };
 
@@ -164,6 +153,7 @@ const onSubmit = () => {
 
   loginAdmin();
 };
+
 const goToUserLogin = () => {
   router.push("/");
 };
